@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% block body %}
+<article class="content-page">
+    <p><a class="btn btn-outline-light btn-sm" href="/{{ section }}/">Back to {{ sectionTitle }}</a></p>
+    <h1>{{ title }}</h1>
+    {% if summary %}<p class="lead">{{ summary }}</p>{% endif %}
+    {% if imageUrl %}
+    <figure class="entry-image-wrap">
+        <img class="entry-image" src="{{ imageUrl }}" alt="{{ title }}">
+    </figure>
+    {% endif %}
+    {% if metadata %}
+    <dl class="row entry-metadata">
+        {% for item in metadata %}
+        <dt class="col-sm-3">{{ item.label }}</dt>
+        <dd class="col-sm-9">{{ item.value }}</dd>
+        {% endfor %}
+    </dl>
+    {% endif %}
+    <div class="entry-body">{{ html | safe }}</div>
+</article>
+{% endblock %}

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="author" content="Bryce Hadsell">
+    <title>Droid Customizations | Resolute</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/resolute.css">
+    <link rel="shortcut icon" href="/static/images/mainlogo.png">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <img src="/static/images/header2.png" width="60" alt="Resolute">
+                <span>Resolute</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#site-nav"
+                    aria-controls="site-nav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="site-nav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Server Content</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/house_rules/">House Rules</a></li>
+                            <li><a class="dropdown-item" href="/errata/">Errata</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Characters</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/species/">Species</a></li>
+                            <li><a class="dropdown-item" href="/classes/">Classes</a></li>
+                            <li><a class="dropdown-item" href="/archetypes/">Archetypes</a></li>
+                            <li><a class="dropdown-item" href="/backgrounds/">Backgrounds</a></li>
+                            <li><a class="dropdown-item" href="/feats/">Feats</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/maneuvers/">Maneuvers</a></li>
+                            <li><a class="dropdown-item" href="/fighting_styles/">Fighting Styles</a></li>
+                            <li><a class="dropdown-item" href="/fighting_masteries/">Fighting Masteries</a></li>
+                            <li><a class="dropdown-item" href="/lightsaber_forms/">Lightsaber Forms</a></li>
+                            <li><a class="dropdown-item" href="/weapon_focus/">Weapon Focus</a></li>
+                            <li><a class="dropdown-item" href="/weapon_supremacies/">Weapon Supremacies</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/class_improvements/">Class Improvements</a></li>
+                            <li><a class="dropdown-item" href="/multiclass_improvements/">Multiclass Improvements</a></li>
+                            <li><a class="dropdown-item" href="/splashclass_improvements/">Splashclass Improvements</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Items</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/weapons/">Weapons</a></li>
+                            <li><a class="dropdown-item" href="/armor/">Armor</a></li>
+                            <li><a class="dropdown-item" href="/adventuring/">Adventuring Gear</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/consumables/">Consumables</a></li>
+                            <li><a class="dropdown-item" href="/item_modifications/">Item Modifications</a></li>
+                            <li><a class="dropdown-item" href="/droid_customizations/">Droid Customizations</a></li>
+                            <li><a class="dropdown-item" href="/cybernetic_augmentation/">Cybernetic Augmentations</a></li>
+                            <li><a class="dropdown-item" href="/enhanced_items/">Enhanced Items</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Powers</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/tech_powers/">Tech Powers</a></li>
+                            <li><a class="dropdown-item" href="/force_powers/">Force Powers</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/resources/">Resources</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <main class="container py-4">
+        
+<article class="content-page">
+    <h1>Droid Customizations</h1>
+    <p>Droid customization listings are searchable and sortable. Select a customization to open its full details.</p>
+
+    <div class="table-responsive mt-4">
+        <table id="catalog-table" class="table table-striped table-hover align-middle w-100">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    
+                    
+                    
+                </tr>
+            </thead>
+            <tbody>
+                
+            </tbody>
+        </table>
+    </div>
+</article>
+<link rel="stylesheet" href="https://cdn.datatables.net/v/bs5/dt-2.3.2/r-3.0.4/datatables.min.css">
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdn.datatables.net/v/bs5/dt-2.3.2/r-3.0.4/datatables.min.js"></script>
+<script>
+    new DataTable("#catalog-table", {
+        responsive: true,
+        pageLength: 25,
+        lengthMenu: [10, 25, 50, 100],
+        order: [[0, "asc"]],
+        language: { emptyTable: "No entries have been added yet." }
+    });
+</script>
+
+    </main>
+    <footer class="container pb-4 text-center">
+        <small>Resolute SW5E community site</small>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

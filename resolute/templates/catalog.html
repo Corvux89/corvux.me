@@ -1,0 +1,47 @@
+{% extends "layout.html" %}
+{% block body %}
+<article class="content-page">
+    <h1>{{ title }}</h1>
+    {{ html | safe }}
+    <div class="table-responsive mt-4">
+        <table id="catalog-table" class="table table-striped table-hover align-middle w-100">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    {% if hasImage %}<th>Image</th>{% endif %}
+                    {% if hasSummary %}<th>Summary</th>{% endif %}
+                    {% for column in columns %}<th>{{ column.label }}</th>{% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in entries %}
+                <tr>
+                    <td><a href="{{ entry.url }}">{{ entry.name }}</a></td>
+                    {% if hasImage %}
+                    <td>
+                        {% if entry.imageUrl %}
+                        <a href="{{ entry.url }}"><img class="catalog-thumbnail" src="{{ entry.imageUrl }}" alt="{{ entry.name }}"></a>
+                        {% endif %}
+                    </td>
+                    {% endif %}
+                    {% if hasSummary %}<td>{{ entry.summary }}</td>{% endif %}
+                    {% for column in columns %}<td>{{ entry.fields[column.key] }}</td>{% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</article>
+<link rel="stylesheet" href="https://cdn.datatables.net/v/bs5/dt-2.3.2/r-3.0.4/datatables.min.css">
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdn.datatables.net/v/bs5/dt-2.3.2/r-3.0.4/datatables.min.js"></script>
+<script>
+    new DataTable("#catalog-table", {
+        responsive: true,
+        pageLength: 25,
+        lengthMenu: [10, 25, 50, 100],
+        order: [[0, "asc"]],
+        language: { emptyTable: "No entries have been added yet." }
+    });
+</script>
+{% endblock %}

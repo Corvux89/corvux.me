@@ -1,0 +1,110 @@
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap');
+
+body {
+    min-height: 100vh;
+    background: #2c2f33;
+    color: #d5e0e7;
+    font-family: "Lexend", Verdana, sans-serif;
+}
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 700;
+}
+
+.navbar-brand img {
+    object-fit: contain;
+    max-height: 48px;
+}
+
+.content-page {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: clamp(1rem, 3vw, 2rem);
+    border-radius: 0.5rem;
+    background: #23272a;
+}
+
+.content-page h1,
+.content-page h2,
+.content-page h3 {
+    margin: 1.25rem 0 0.75rem;
+    color: #fff;
+}
+
+.content-page h1 {
+    margin-top: 0;
+}
+
+.content-page p,
+.content-page li {
+    line-height: 1.7;
+}
+
+.content-page a {
+    color: #7ec8e3;
+}
+
+.catalog-thumbnail-link {
+    display: inline-block;
+    width: 4rem;
+    height: 4rem;
+    overflow: hidden;
+}
+
+.catalog-thumbnail {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transform: scale(1.12);
+    transform-origin: top center;
+}
+
+.entry-image-wrap {
+    margin: 1rem 0 2rem;
+}
+
+.entry-image {
+    display: block;
+    max-width: 100%;
+    max-height: 32rem;
+    object-fit: contain;
+    border-radius: 0.5rem;
+}
+
+.catalog-expand-btn {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+}
+
+.catalog-expand-row {
+    cursor: pointer;
+}
+
+.catalog-expand-row:focus {
+    outline: 2px solid #7ec8e3;
+    outline-offset: -2px;
+}
+
+.catalog-expand-btn:hover,
+.catalog-expand-btn:focus {
+    color: inherit;
+    text-decoration: none;
+}
+
+.catalog-row-details {
+    padding: 0.75rem 1rem 0.25rem;
+}
+
+footer {
+    color: #aab2b8;
+}

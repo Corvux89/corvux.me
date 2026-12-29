@@ -133,9 +133,7 @@ for (const page of pages) {
 });
 
   if (copyStatic) {
-    await fs.cp(staticDir, path.join(distDir, "static"), {
-      recursive: true,
-    });
+    await fs.cp(staticDir, path.join(distDir, "static"), { recursive: true });
   }
 }
 

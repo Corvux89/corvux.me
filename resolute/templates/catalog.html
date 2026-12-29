@@ -1,0 +1,89 @@
+{% extends "layout.html" %}
+{% block body %}
+<article class="content-page">
+    <h1>{{ title }}</h1>
+    {{ html | safe }}
+    <div class="table-responsive mt-4">
+        <table id="catalog-table" class="table table-striped table-hover align-middle w-100">
+            <thead>
+                <tr>
+                    {% if hasImage %}<th>Image</th>{% endif %}
+                    <th>{{ nameLabel }}</th>
+                    {% if hasSummary %}<th>{{ summaryLabel }}</th>{% endif %}
+                    {% for column in columns %}<th>{{ column.label }}</th>{% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in entries %}
+                <tr{% if expandRows %} class="catalog-expand-row" tabindex="0" aria-expanded="false"{% endif %}>
+                    {% if hasImage %}
+                    <td>
+                        {% if entry.imageUrl %}
+                        {% if expandRows %}
+                        <img class="catalog-thumbnail" src="{{ entry.imageUrl }}" alt="{{ entry.name }}">
+                        {% else %}
+                        <a class="catalog-thumbnail-link" href="{{ entry.url }}"><img class="catalog-thumbnail" src="{{ entry.imageUrl }}" alt="{{ entry.name }}"></a>
+                        {% endif %}
+                        {% endif %}
+                    </td>
+                    {% endif %}
+                    <td>
+                        {% if expandRows %}
+                        <button class="catalog-expand-btn" type="button"
+                                aria-expanded="false" aria-controls="catalog-details-{{ loop.index }}">
+                            {{ entry.name }}
+                        </button>
+                        <template id="catalog-details-{{ loop.index }}">
+                            <div class="catalog-row-details">{{ entry.detailsHtml | safe }}</div>
+                        </template>
+                        {% else %}
+                        <a href="{{ entry.url }}">{{ entry.name }}</a>
+                        {% endif %}
+                    </td>
+                    {% if hasSummary %}<td>{{ entry.summary }}</td>{% endif %}
+                    {% for column in columns %}<td>{{ entry.fields[column.key] }}</td>{% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</article>
+<link rel="stylesheet" href="https://cdn.datatables.net/v/bs5/dt-2.3.2/r-3.0.4/datatables.min.css">
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdn.datatables.net/v/bs5/dt-2.3.2/r-3.0.4/datatables.min.js"></script>
+<script>
+    const catalogTable = new DataTable("#catalog-table", {
+        responsive: true,
+        pageLength: 25,
+        lengthMenu: [10, 25, 50, 100],
+        order: [[0, "asc"]],
+        language: { emptyTable: "No entries have been added yet." }
+    });
+
+    {% if expandRows %}
+    document.querySelectorAll(".catalog-expand-row").forEach((rowElement) => {
+        const toggleRow = () => {
+            const button = rowElement.querySelector(".catalog-expand-btn");
+            const template = document.getElementById(button.getAttribute("aria-controls"));
+            const row = catalogTable.row(rowElement);
+            const expanded = rowElement.getAttribute("aria-expanded") === "true";
+            rowElement.setAttribute("aria-expanded", String(!expanded));
+            button.setAttribute("aria-expanded", String(!expanded));
+            if (expanded) {
+                row.child.hide();
+            } else {
+                row.child(template.innerHTML).show();
+            }
+        };
+
+        rowElement.addEventListener("click", toggleRow);
+        rowElement.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                toggleRow();
+            }
+        });
+    });
+    {% endif %}
+</script>
+{% endblock %}

@@ -85,7 +85,8 @@ async function getCatalogModule() {
   if (!catalogModule) {
     const models = await import("../dist/server/resolute/db/models.js");
     const { getDatabasePool } = await import("../resolute/db/pool.mjs");
-    catalogModule = { ...models, getDatabasePool };
+    const webContent = await import("../resolute/db/web-content.mjs");
+    catalogModule = { ...models, getDatabasePool, ...webContent };
   }
   return catalogModule;
 }
@@ -114,8 +115,38 @@ async function serveResolute(request, response, url) {
     return;
   }
 
-  const { getCatalogSections, getDatabasePool, ResoluteCatalogModel } = await getCatalogModule();
+  const {
+    getCatalogSections,
+    getDatabasePool,
+    ResoluteCatalogModel,
+    findWebContentByKey,
+  } = await getCatalogModule();
   const sections = getCatalogSections();
+
+  const webContentPages = new Map([
+    ["house_rules", "House Rules"],
+    ["errata", "Errata"],
+    ["resources", "Resources"],
+  ]);
+  const webContentTitle = webContentPages.get(segments[0]);
+  if (webContentTitle && segments.length === 1) {
+    const page = await findWebContentByKey(segments[0]);
+    if (!page) {
+      sendHtml(response, 404, resoluteTemplates.render("404.html"), request.method);
+      return;
+    }
+    const html = await marked.parse(typeof page.content === "string" ? page.content : "");
+    sendHtml(
+      response,
+      200,
+      resoluteTemplates.render("web-content.html", {
+        title: webContentTitle,
+        html,
+      }),
+      request.method
+    );
+    return;
+  }
 
   if (segments.length === 0) {
     sendHtml(

@@ -10,9 +10,9 @@ export function getDatabasePool() {
 
   if (!pool) {
     const isHeroku = Boolean(process.env.DYNO);
-    pool = new Pool({ 
+    pool = new Pool({
       connectionString: process.env.DATABASE_URL,
-      ...(isHeroku ? { ssl: { rejectUnathorized: false }} : {}),
+      ...(isHeroku ? { ssl: { rejectUnauthorized: false } } : {}),
     });
   }
 

@@ -5,7 +5,6 @@ import chokidar from "chokidar";
 import nunjucks from "nunjucks";
 import { marked } from "marked";
 import { clearTimeout } from "node:timers";
-import { buildResoluteSite, resoluteWatchDirs } from "../resolute/build.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -14,7 +13,6 @@ const projectRoot = path.resolve(__dirname, "..");
 const templatesDir = path.join(projectRoot, "templates");
 const staticDir = path.join(projectRoot, "static");
 const distDir = path.join(projectRoot, "dist");
-const resoluteDistDir = path.join(distDir, "resolute");
 
 const siteUrl = (process.env.SITE_URL || "https://www.corvux.me").replace(/\/+$/, "");
 
@@ -184,7 +182,7 @@ async function handleStaticChange(eventType, filePath, relativePath) {
 }
 
 function startBuildWatch() {
-  const watchedDirs = [templatesDir, staticDir, ...resoluteWatchDirs];
+  const watchedDirs = [templatesDir, staticDir];
 
   let isBuilding = false;
   let pendingBuild = false;
@@ -206,13 +204,6 @@ function startBuildWatch() {
 
       if (isInitial) {
         await buildSite({ clean: false, copyStatic: true });
-        await buildResoluteSite(resoluteDistDir);
-        console.log("[build] complete");
-        return;
-      }
-
-      if (resoluteWatchDirs.some((directory) => isInsideDir(directory, filePath))) {
-        await buildResoluteSite(resoluteDistDir);
         console.log("[build] complete");
         return;
       }
@@ -285,7 +276,6 @@ async function main() {
   }
 
   await buildSite();
-  await buildResoluteSite(resoluteDistDir);
 }
 
 main().catch((error) => {

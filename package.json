@@ -4,13 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/build.mjs && node resolute/build.mjs",
     "debug:serve": "node scripts/serve.mjs",
-    "debug:resolute": "RESOLUTE_HOST=localhost node scripts/serve.mjs",
+    "debug:resolute": "node --env-file=.env --input-type=module -e \"process.env.RESOLUTE_HOST = 'localhost'; await import('./scripts/serve.mjs')\"",
     "heroku-postbuild": "npm run build",
     "debug:local": "npx tsc && npm run build && node scripts/serve.mjs",
     "watch:site": "node scripts/build.mjs --watch",
     "watch:ts": "npx tsc --watch --preserveWatchOutput",
+    "watch:resolute": "npx tsc -p tsconfig.resolute.json --watch --preserveWatchOutput",
+    "test:resolute": "npx tsc -p tsconfig.resolute.json && node --test resolute/db/models.test.mjs",
+    "db:check": "node scripts/check-database.mjs",
+    "db:migrate": "node scripts/migrate-database.mjs",
     "start": "node scripts/serve.mjs"
   },
   "dependencies": {
@@ -19,9 +23,9 @@
     "bootstrap": "^5.3.8",
     "eslint": "^10.11.0",
     "http-server": "^14.1.1",
-    "gray-matter": "^4.0.3",
     "marked": "^18.0.14",
     "nunjucks": "^3.2.4",
+    "pg": "^8.23.1",
     "typescript-eslint": "^8.70.1"
   },
   "devDependencies": {

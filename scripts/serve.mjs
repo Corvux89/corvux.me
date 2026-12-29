@@ -3,13 +3,21 @@ import { promises as fs } from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
+import nunjucks from "nunjucks";
+import { marked } from "marked";
 
 const __filename = fileURLToPath(import.meta.url);
 const projectRoot = path.resolve(path.dirname(__filename), "..");
 const distDir = path.join(projectRoot, "dist");
-const resoluteDir = path.join(distDir, "resolute");
 const resoluteHost = (process.env.RESOLUTE_HOST || "resolute.corvux.me").toLowerCase();
 const port = Number(process.env.PORT || 8080);
+const resoluteSiteUrl = (process.env.RESOLUTE_URL || "https://resolute.corvux.me").replace(/\/+$/, "");
+const resoluteTemplatesDir = path.join(projectRoot, "resolute", "templates");
+const resoluteTemplates = new nunjucks.Environment(
+  new nunjucks.FileSystemLoader(resoluteTemplatesDir),
+  { autoescape: true }
+);
+let catalogModule;
 
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error(`Invalid PORT: ${process.env.PORT}`);
@@ -73,6 +81,156 @@ async function findFile(root, requestPath) {
   return {};
 }
 
+async function getCatalogModule() {
+  if (!catalogModule) {
+    const models = await import("../dist/server/resolute/db/models.js");
+    const { getDatabasePool } = await import("../resolute/db/pool.mjs");
+    catalogModule = { ...models, getDatabasePool };
+  }
+  return catalogModule;
+}
+
+function sendHtml(response, status, html, method) {
+  response.writeHead(status, {
+    "Content-Type": "text/html; charset=utf-8",
+    "X-Content-Type-Options": "nosniff",
+  });
+  response.end(method === "HEAD" ? undefined : html);
+}
+
+function formatCatalogLabel(key) {
+  return key
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+async function serveResolute(request, response, url) {
+  let segments;
+  try {
+    segments = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+  } catch {
+    sendHtml(response, 400, "Bad Request", request.method);
+    return;
+  }
+
+  const { getCatalogSections, getDatabasePool, ResoluteCatalogModel } = await getCatalogModule();
+  const sections = getCatalogSections();
+
+  if (segments.length === 0) {
+    sendHtml(
+      response,
+      200,
+      resoluteTemplates.render("index.html", { title: "Resolute", sections }),
+      request.method
+    );
+    return;
+  }
+
+  if (url.pathname === "/sitemap.xml") {
+    const catalog = new ResoluteCatalogModel(getDatabasePool());
+    const pages = [{ url: "/" }];
+    for (const section of sections) {
+      pages.push({ url: `/${section.key}/` });
+      const entries = await catalog.list(section.key);
+      pages.push(...entries.map((entry) => ({ url: entry.url })));
+    }
+    const sitemap = resoluteTemplates.render("sitemap.xml", {
+      pages: pages.map((page) => ({ loc: `${resoluteSiteUrl}${page.url}` })),
+    });
+    response.writeHead(200, {
+      "Content-Type": "application/xml; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
+    });
+    response.end(request.method === "HEAD" ? undefined : sitemap);
+    return;
+  }
+
+  const section = sections.find((candidate) => candidate.key === segments[0]);
+  if (!section || segments.length > 2) {
+    sendHtml(response, 404, resoluteTemplates.render("404.html"), request.method);
+    return;
+  }
+
+  const catalog = new ResoluteCatalogModel(getDatabasePool());
+  if (segments.length === 1) {
+    const entries = await catalog.list(section.key);
+    const table = section.table;
+    const columnKeys = table.columns
+      ? table.columns
+      : [...new Set(entries.flatMap((entry) => Object.keys(entry.fields)))].sort().map((key) => ({
+          key,
+          label: formatCatalogLabel(key),
+        }));
+    const renderDetails = async (entry) => {
+      const expandableContent = table.expandContent
+        ? entry.content.filter((item) => table.expandContent.includes(item.key))
+        : entry.content;
+      const sectionsHtml = (await Promise.all(expandableContent.map(async (item) => (
+        `<section>${await marked.parse(item.markdown)}</section>`
+      )))).join("\n");
+      const expandableMetadata = table.expandFields
+        ? entry.metadata.filter((item) => table.expandFields.includes(item.key))
+        : entry.metadata;
+      const metadataHtml = expandableMetadata.length
+        ? `<dl class="row entry-metadata">${expandableMetadata.map((item) => (
+            `<dt class="col-sm-3">${item.label}</dt><dd class="col-sm-9">${item.value}</dd>`
+          )).join("")}</dl>`
+        : "";
+      return `${metadataHtml}${sectionsHtml}`;
+    };
+    const renderedEntries = table.mode === "expand"
+      ? await Promise.all(entries.map(async (entry) => ({
+          ...entry,
+          detailsHtml: await renderDetails(entry),
+        })))
+      : entries;
+    sendHtml(
+      response,
+      200,
+      resoluteTemplates.render("catalog.html", {
+        title: section.label,
+        html: "",
+        entries: renderedEntries,
+        columns: columnKeys,
+        hasImage: entries.some((entry) => entry.imageUrl),
+        hasSummary: entries.some((entry) => entry.summary),
+        expandRows: table.mode === "expand",
+        nameLabel: table.nameLabel || "Name",
+        summaryLabel: table.summaryLabel || "Summary",
+        columnCount: Number(entries.some((entry) => entry.imageUrl)) + 1
+          + Number(entries.some((entry) => entry.summary)) + columnKeys.length,
+      }),
+      request.method
+    );
+    return;
+  }
+
+  const entry = await catalog.find(section.key, segments[1]);
+  if (!entry) {
+    sendHtml(response, 404, resoluteTemplates.render("404.html"), request.method);
+    return;
+  }
+
+  const html = (await Promise.all(entry.content.map(async (item) => (
+    `<section><h2>${item.label}</h2>${await marked.parse(item.markdown)}</section>`
+  )))).join("\n");
+  sendHtml(
+    response,
+    200,
+    resoluteTemplates.render("entry.html", {
+      title: entry.name,
+      summary: entry.summary,
+      imageUrl: entry.imageUrl,
+      html,
+      metadata: entry.metadata,
+      section: section.key,
+      sectionTitle: section.label,
+    }),
+    request.method
+  );
+}
+
 async function serve(request, response) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     response.writeHead(405, { Allow: "GET, HEAD" });
@@ -84,8 +242,11 @@ async function serve(request, response) {
   const isResolute = host === resoluteHost;
   const url = new URL(request.url || "/", `http://${host || "localhost"}`);
   const isSharedStaticAsset = isResolute && url.pathname.startsWith("/static/");
-  const root = isResolute && !isSharedStaticAsset ? resoluteDir : distDir;
-  const result = await findFile(root, url.pathname);
+  if (isResolute && !isSharedStaticAsset) {
+    await serveResolute(request, response, url);
+    return;
+  }
+  const result = await findFile(distDir, url.pathname);
 
   if (result.badRequest) {
     response.writeHead(400);
@@ -98,7 +259,7 @@ async function serve(request, response) {
     return;
   }
   if (!result.filePath) {
-    const notFoundPath = path.join(root, "404.html");
+    const notFoundPath = path.join(distDir, "404.html");
     response.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
     if (request.method === "HEAD") {
       response.end();

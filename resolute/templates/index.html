@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+{% block body %}
+<article class="content-page">
+    <h1>Resolute</h1>
+    <p>Browse the game content available in the Resolute database.</p>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        {% for section in sections %}
+        <div class="col">
+            <a class="card h-100 text-decoration-none" href="/{{ section.key }}/">
+                <div class="card-body">
+                    <h2 class="h5 card-title">{{ section.label }}</h2>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</article>
+{% endblock %}

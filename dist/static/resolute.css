@@ -47,10 +47,21 @@ body {
     color: #7ec8e3;
 }
 
-.catalog-thumbnail {
+.catalog-thumbnail-link {
+    display: inline-block;
     width: 4rem;
     height: 4rem;
+    overflow: hidden;
+}
+
+.catalog-thumbnail {
+    display: block;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
+    object-position: top center;
+    transform: scale(1.12);
+    transform-origin: top center;
 }
 
 .entry-image-wrap {
@@ -63,6 +74,35 @@ body {
     max-height: 32rem;
     object-fit: contain;
     border-radius: 0.5rem;
+}
+
+.catalog-expand-btn {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+}
+
+.catalog-expand-row {
+    cursor: pointer;
+}
+
+.catalog-expand-row:focus {
+    outline: 2px solid #7ec8e3;
+    outline-offset: -2px;
+}
+
+.catalog-expand-btn:hover,
+.catalog-expand-btn:focus {
+    color: inherit;
+    text-decoration: none;
+}
+
+.catalog-row-details {
+    padding: 0.75rem 1rem 0.25rem;
 }
 
 footer {

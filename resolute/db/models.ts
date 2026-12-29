@@ -376,7 +376,7 @@ export class ResoluteCatalogModel {
       ${definition.categoryNames ? `WHERE ${categoryFilter}` : ""}
       ORDER BY lower(COALESCE(${definition.name}::text, '')), t.id::text
     `;
-    const values = definition.categoryNames;
+    const values = definition.categoryNames ? [definition.categoryNames] : undefined;
     const result = await this.database.query<CatalogQueryRow>(query, values);
     const entries = result.rows.map((row) => this.toRecord(row, definition, section));
     const baseSlugCounts = new Map<string, number>();

@@ -67,7 +67,7 @@ test("catalog type filters are parameterized", async () => {
   await new ResoluteCatalogModel(database).list("fighting_styles");
 
   assert.match(call.text, /ANY\(\$1::text\[\]\)/);
-  assert.deepEqual(call.values, ["fighting_style", "fighting_styles"]);
+  assert.deepEqual(call.values, [["fighting_style", "fighting_styles"]]);
 });
 
 test("duplicate entry names produce unique URLs", async () => {
